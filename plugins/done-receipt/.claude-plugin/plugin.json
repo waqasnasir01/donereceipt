@@ -1,0 +1,16 @@
+{
+  "name": "done-receipt",
+  "version": "0.4.0",
+  "description": "Reports, per turn, whether your test commands were actually run and passed after Claude's last code change, and writes a receipt. Dry-run (report only) by default; enforce mode is opt-in and experimental. Not a security boundary.",
+  "author": {
+    "name": "DoneReceipt"
+  },
+  "license": "MIT",
+  "keywords": [
+    "verification",
+    "tests",
+    "stop-hook",
+    "receipts",
+    "quality"
+  ]
+}

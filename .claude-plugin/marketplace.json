@@ -1,0 +1,14 @@
+{
+  "name": "donereceipt",
+  "description": "DoneReceipt: a receipt of whether the tests were actually run after the last change",
+  "owner": {
+    "name": "DoneReceipt"
+  },
+  "plugins": [
+    {
+      "name": "done-receipt",
+      "source": "./plugins/done-receipt",
+      "description": "Reports whether your test commands passed after Claude's last code change and writes a receipt per turn. Report-only by default."
+    }
+  ]
+}
