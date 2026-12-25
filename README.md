@@ -1,29 +1,36 @@
 # DoneReceipt
 
-**A receipt of whether the tests were actually run after the last change.**
+**Did the tests pass after Claude's last edit, or before it?**
 
-DoneReceipt is a Claude Code plugin that reports, for every turn in which
-Claude changed code, whether your own test, lint or typecheck commands were
-run **after the last change** and passed. It writes that down as a receipt
-(`.donereceipt/receipts.md`). That is all it is for.
+DoneReceipt is a free Claude Code plugin. For every turn in which Claude changes code, it records whether your own test command passed *after* the last change.
 
-- **Reporting only, by default.** Out of the box it runs in **dry-run**: it
-  never blocks anything, it only records. You read the receipt.
-- **Enforce mode is opt-in and experimental.** If you turn it on, it can
-  refuse to let Claude end a turn until the tests have passed, a limited
-  number of times. It is not needed for the receipt.
-- **It does not resist a determined agent.** Claude has a shell on your
-  machine. A deliberate agent can get around this tool; the ways we know of
-  are listed under "Ways around it". Treat a receipt as a record of what
-  happened in an ordinary session, not as proof.
+```sh
+claude plugin install done-receipt --marketplace waqasnasir01/donereceipt
+```
 
-This is version **0.4.0**. Version 0.4.0 has **not been benchmarked**. Every
-number below says which version it was measured on.
+Then start Claude Code in your project. You need `python3` 3.8 or newer, and nothing else to install.
 
-> Working name was "Done-Gate". That name is taken many times over in this
-> exact space, so the product is called DoneReceipt. See `docs/SOURCES.md`.
+![A DoneReceipt entry marked UNVERIFIED: pytest passed, then prices.py was edited again](docs/receipt.png)
 
----
+*Simulated session. Here the tests passed, then the code changed again, so the turn is UNVERIFIED.*
+
+- **It reports and does not block.** Blocking is optional and experimental.
+- **It knows what doesn't count:** `pytest | tail` without `pipefail`, `pytest -k one_test`, or a pass that came before the last edit.
+- **It flags new skips and deleted assertions** made with Claude's edit tools.
+- **It stays on your machine.** No account, no telemetry, no network access.
+
+**Know the limits.** This is a record, not proof. An agent with a shell can [get around it](#ways-around-it). It is tested on Linux only, and version 0.4.0 has not been benchmarked. If your suite is fast, a [short Stop hook](#compared-with-a-50-line-stop-hook) that runs it may be all you need.
+
+<details>
+<summary>Older Claude Code (before 2.1.292)</summary>
+
+```sh
+git clone https://github.com/waqasnasir01/donereceipt
+claude plugin marketplace add ./donereceipt
+claude plugin install done-receipt@donereceipt
+```
+
+</details>
 
 ## What a receipt says
 
@@ -83,15 +90,16 @@ Requirements: Claude Code, `python3` (3.8 or newer) on your PATH, Linux
 packages.
 
 ```sh
-git clone https://github.com/waqasnasir01/donereceipt
-claude plugin marketplace add ./donereceipt
-claude plugin install done-receipt@donereceipt
-cd your-project && claude
+claude plugin install done-receipt --marketplace waqasnasir01/donereceipt
 ```
 
+This needs Claude Code 2.1.292 or later. For older versions, use the three commands at the top
+of this page.
+
 Tested with: on 0.4.0, `claude plugin validate`, `claude plugin marketplace
-add` (from a local folder, as above) and `claude plugin install`, on an empty Claude Code
-config folder, with Claude Code 2.1.346 and 2.1.63 (all exit 0). Versions
+add` (from a local folder) and `claude plugin install`, on an empty Claude Code
+config folder, with Claude Code 2.1.346 and 2.1.63 (all exit 0). The one-line install from GitHub
+was tested on an empty config folder with 2.1.346 only (exit 0). Versions
 up to 0.3.0 had a manifest key (`displayName`) that 2.1.63 rejects
 ("Unrecognized key"), so their install failed there. Starting a session
 after installing was not tested in that setup (it needs a model call); the
